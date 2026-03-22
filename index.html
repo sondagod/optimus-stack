@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Optimus Stack</title>
+  <meta name="theme-color" content="#0b0f17" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <style>
+    :root{--bg:#0b0f17;--panel:#121826;--panel2:#171f31;--text:#eef2ff;--muted:#9fb0c9;--line:#27324a;--blue:#7dd3fc;--violet:#c4b5fd;--green:#86efac;--yellow:#fbbf24;--red:#fca5a5}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent} html,body{margin:0;background:linear-gradient(180deg,#090c12,#101726);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    body{padding-bottom:96px}.app{max-width:720px;margin:0 auto;padding:14px 14px 90px}.top{position:sticky;top:0;z-index:20;padding:12px 0 10px;background:linear-gradient(180deg,rgba(9,12,18,.96),rgba(9,12,18,.84),rgba(9,12,18,0));backdrop-filter:blur(8px)}
+    .title{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0}.sub{margin:4px 0 0;color:var(--muted);font-size:13px}.updated{display:inline-block;margin-top:10px;padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:#0f1522;color:var(--blue);font-size:12px}
+    .hero,.card{background:rgba(18,24,38,.95);border:1px solid var(--line);border-radius:20px;padding:14px}.hero{box-shadow:0 10px 30px rgba(0,0,0,.25)} .kpi{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
+    .pill{padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:#0f1522}.pill .label{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}.pill .value{font-size:18px;font-weight:800;margin-top:4px}
+    .ok{color:var(--green)} .warn{color:var(--yellow)} .bad{color:var(--red)} .section{margin-top:16px}.section h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:#cbd5e1;margin:0 0 10px 2px}
+    .card + .card{margin-top:12px}.card h3{margin:0 0 10px;font-size:17px}.muted{color:var(--muted)} ul{margin:0;padding-left:18px} li{margin:8px 0}.quote{border-left:3px solid var(--violet);padding-left:10px;color:#ddd6fe;margin:8px 0 12px}
+    .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(9,12,18,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line)} .tabs-inner{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .tab{border:1px solid var(--line);background:#101726;color:var(--muted);padding:10px 8px;border-radius:14px;text-align:center;font-size:12px;font-weight:700}.tab.active{color:var(--text);border-color:#3b4d72;background:#172033}.hidden{display:none} code{background:#0d1320;border:1px solid var(--line);padding:1px 6px;border-radius:8px}
+    @media (min-width:680px){.kpi{grid-template-columns:repeat(3,1fr)}}
+  </style>
+</head>
+<body>
+  <div class="app" id="app">Loading...</div>
+  <div class="tabs"><div class="tabs-inner"><button class="tab active" data-tab="overview">Overview</button><button class="tab" data-tab="rules">Rules</button><button class="tab" data-tab="reading">Reading</button><button class="tab" data-tab="mistakes">Mistakes</button></div></div>
+  <script>
+    const cls=(i)=>i===0?'ok':i===1?'warn':'bad';
+    const list=(arr)=>`<ul>${arr.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+    fetch('./data.json').then(r=>r.json()).then(data=>{
+      document.getElementById('app').innerHTML=`
+      <div class="top"><h1 class="title">Optimus Stack</h1><p class="sub">Mini dashboard mobile-first để theo dõi quá trình tự mài.</p><div class="updated">updated: ${data.updated}</div></div>
+      <section id="overview" class="screen"><div class="hero"><div class="kpi">${Object.entries(data.status).map(([k,v],i)=>`<div class="pill"><div class="label">${k}</div><div class="value ${cls(i)}">${v}</div></div>`).join('')}</div></div><div class="section"><h2>goal</h2><div class="card"><h3>Mục tiêu hiện tại</h3>${list(data.goal)}</div></div><div class="section"><h2>core loop</h2><div class="card"><h3>Cách tự mài</h3>${list(data.coreLoop)}</div></div><div class="section"><h2>signals</h2><div class="card"><h3>Dấu hiệu đang khá lên</h3>${list(data.successSigns)}</div></div></section>
+      <section id="rules" class="screen hidden"><div class="section"><h2>active rules</h2><div class="card"><h3>Rule đang chạy</h3>${list(data.activeRules)}</div></div><div class="section"><h2>filter</h2><div class="card"><h3>Khi đọc và lọc sách</h3><p class="quote">Giữ cái giúp đọc tình huống, chừng mực, phản xạ. Bỏ cái thần thánh hóa, thao túng, nịnh hót trá hình.</p><p><b>Keep</b></p>${list(data.filter.keep)}<p><b>Reject</b></p>${list(data.filter.reject)}<p><b>Convert</b></p>${list(data.filter.convert)}</div></div></section>
+      <section id="reading" class="screen hidden"><div class="section"><h2>core stack</h2><div class="card"><h3>Đã có / đã chạm</h3>${list(data.readingCore)}</div></div><div class="section"><h2>next stack</h2><div class="card"><h3>Cần đào tiếp</h3>${list(data.readingNext)}</div></div><div class="section"><h2>files</h2><div class="card"><h3>File nguồn</h3>${list(data.files)}<p class="muted">App này đọc từ <code>data.json</code>. Chỉ cần sửa JSON là giao diện đổi theo.</p></div></div></section>
+      <section id="mistakes" class="screen hidden"><div class="section"><h2>mistakes</h2><div class="card"><h3>Pattern lỗi đang theo dõi</h3>${list(data.mistakes)}</div></div></section>`;
+      const tabs=document.querySelectorAll('.tab'); const screens=document.querySelectorAll('.screen'); tabs.forEach(tab=>tab.addEventListener('click',()=>{const id=tab.dataset.tab; tabs.forEach(t=>t.classList.remove('active')); tab.classList.add('active'); screens.forEach(s=>s.classList.toggle('hidden',s.id!==id)); window.scrollTo({top:0,behavior:'smooth'});}));
+    }).catch(err=>{document.getElementById('app').innerHTML=`<div class="card"><h3>Load fail</h3><p class="muted">Không load được data.json.</p><code>${String(err)}</code></div>`});
+    if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+  </script>
+</body>
+</html>
